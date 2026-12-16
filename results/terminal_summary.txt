@@ -1,0 +1,45 @@
+INDIAN SDL CREDIT SPREADS | CHRONOLOGICAL CHAMPION-CHALLENGER
+Source: SDL_Cleaned_Data.csv
+Raw auctions: 2,738; exact duplicates removed: 5; clean auctions: 2,733
+Chronological date-blocked split: 2,182 train / 551 test; nearest feasible boundary to ideal 2,186 / 547
+Train dates: 2022-08-18 to 2025-12-16
+OOS dates:   2025-12-23 to 2026-06-16
+States: 25; test states missing from train: 0
+Demand_Ratio_Proxy range: 0.00 to 0.42
+Constant Devolvement removed: True
+Fiscal columns constant within State: True
+First-date rows without strictly prior spread history: 4; these are excluded from model fitting.
+
+OUT-OF-SAMPLE MODEL COMPARISON (bps)
+                                             model oos_rmse_bps oos_mae_bps  oos_r2
+                                  Pooled OLS (HC1)       26.668      23.421 -0.3708
+Two-Way FE (State + Year-Quarter; State-clustered)       24.448      21.224 -0.1521
+                  LightGBM (TimeSeriesSplit tuned)       30.818      27.058 -0.8306
+
+DIEBOLD-MARIANO TEST: Two-Way FE vs LightGBM
+Mean squared-loss difference (FE - LGBM): -415.3929 bps^2
+DM statistic: -5.1599; two-sided p-value: 2.466e-05; Newey-West max lag: 5
+DM observations: 26 auction dates / 551 auctions
+
+LightGBM best parameters: {'learning_rate': 0.03, 'max_depth': 7, 'min_child_samples': 20, 'n_estimators': 150, 'num_leaves': 15}
+Best date-blocked TimeSeriesSplit RMSE: 17.573 bps
+FE OOS uses trailing in-sample quarter effect: 2025Q4
+Rich/Fair/Cheap threshold: ±21.309 bps OOS residual SD
+signal  count mean_realized_spread_bps mean_predicted_spread_bps mean_residual_bps pct_oos
+ Cheap    322                    81.17                     44.52             36.65   58.4%
+  Fair    206                    55.00                     48.41              6.60   37.4%
+  Rich     23                     7.62                     45.98            -38.36    4.2%
+
+Top OOS SHAP features (mean absolute contribution)
+                   feature mean_abs_shap
+            GSec_10Y_Yield         7.984
+Trailing_Market_Spread_bps         6.907
+        Demand_Ratio_Proxy         1.645
+                 Debt_GSDP         1.217
+   Rate_Supply_Interaction         1.062
+           Notified_Amount         0.416
+                   RE_GSDP         0.380
+                  OTR_GSDP         0.318
+
+Econometric fit observations: Pooled OLS=2178, Two-Way FE=2178; LightGBM=2178.
+Charts: oos_actual_vs_predicted.png, state_fixed_effects.png, shap_summary.png
